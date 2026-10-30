@@ -62,13 +62,13 @@ def execution_view(app: Any, mocker: MockerFixture) -> SemanticView:
     return view
 
 
-def test_connection_credentials_metadata_keys_unchanged(
+def test_connection_credentials_cache_keys(
     client: Any,
     full_api_access: None,
     execution_view: SemanticView,
     mocker: MockerFixture,
 ) -> None:
-    """Metadata keys stay stable while chart results gain user partitioning."""
+    """Dimension values and chart results include the requesting user's partition."""
     cache: MagicMock = mocker.patch("superset.datasource.api.cache_manager").data_cache
     cache.get.return_value = ["cached"]
     keys: list[str] = []
@@ -100,7 +100,7 @@ def test_connection_credentials_metadata_keys_unchanged(
     assert chart_key is not None
     keys.append(chart_key)
     assert keys == [
-        "col_values:eb5d43a7322c2a03556fc53bc62d54fbbe0b3d26d561d18a0e385c7457abd822",
+        "col_values:ef5f1012d43907f9aeed4b06bc9f847dfe2d6bf2117d7ecaf806d1a484df5bff",
         # Compatibility v3 includes changed_on="None" and explicit grain intent.
         "compatible:v3:5e562de2a9c1d5d7f8549ddc7dfbebe4228a801d2b6b0e6c76530e9275b768b9",
         # Includes the grain-selection marker; credentials remain excluded.
