@@ -1152,3 +1152,39 @@ def test_bootstrap_does_not_evaluate_tenant_callable(
     bootstrap_semantic_namespace()
     resolver.assert_not_called()
     assert UUID(app.extensions["semantic_execution_namespace"])
+
+
+def test_personal_binding_passes_typed_credentials_and_private_cache_token(
+    execution_view: SemanticView,
+    mocker: MockerFixture,
+) -> None:
+    """Providers receive host-resolved credentials and a versioned user partition."""
+    from superset_core.semantic_layers.context import ExecutionMethod
+    from superset_core.semantic_layers.oauth2 import OAuth2Credentials
+
+    from superset.semantic_layers.execution import SemanticBindingMemo
+    from tests.unit_tests.semantic_layers.conftest import make_execution_context
+
+    context = make_execution_context()
+    mocker.patch(
+        "superset.semantic_layers.execution.current_host_execution_context",
+        return_value=context,
+    )
+    mocker.patch(
+        "superset.semantic_layers.execution.check_execution_allowed",
+        return_value=ExecutionMethod.PERSONAL_OAUTH2,
+    )
+    credentials = OAuth2Credentials(access_token="private")  # noqa: S106
+    mocker.patch(
+        "superset.semantic_layers.oauth2_client.resolve_credentials",
+        return_value=credentials,
+    )
+    provider = mocker.patch.object(LegacyLayer, "from_configuration")
+    layer = execution_view.semantic_layer
+    memo = SemanticBindingMemo()
+    memo.bind(layer)
+    kwargs = provider.call_args.kwargs
+    assert kwargs["credentials"] is credentials
+    assert context.identity_digest in kwargs["cache_token"]
+    assert str(layer.credential_generation) in kwargs["cache_token"]
+    assert "private" not in kwargs["cache_token"]
