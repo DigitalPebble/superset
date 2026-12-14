@@ -101,10 +101,10 @@ def test_connection_credentials_cache_keys(
     keys.append(chart_key)
     assert keys == [
         "col_values:ef5f1012d43907f9aeed4b06bc9f847dfe2d6bf2117d7ecaf806d1a484df5bff",
-        # Compatibility v3 includes changed_on="None" and explicit grain intent.
-        "compatible:v3:5e562de2a9c1d5d7f8549ddc7dfbebe4228a801d2b6b0e6c76530e9275b768b9",
-        # Includes the grain-selection marker; credentials remain excluded.
-        "170b3fdb3bc39bc10fc15de3c12ce8c02a28455b4c597fd140d46e1f780d182d",
+        # Compatibility v3 includes the caller, changed_on and grain intent.
+        "compatible:v3:d40e72eef7036043348f39477a6e682f12df7a7fb7680ef04282a65c869a47af",
+        # Includes the grain-selection marker and caller; credentials remain excluded.
+        "bc738ed6a72b2e1255872b9194b6b1cf951375ffad9c3bd6a0129d9afab5dd31",
     ]
 
 
